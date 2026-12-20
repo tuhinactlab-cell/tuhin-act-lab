@@ -1,0 +1,28 @@
+
+media:
+  input: uploads
+  output: /uploads
+
+content:
+  - name: posts
+    label: Posts
+    type: collection
+    path: content/posts
+    filename: "{year}-{month}-{day}-{primary}.md"
+    fields:
+      - name: title
+        label: Post Title
+        type: string
+        required: true
+      - name: date
+        label: Publish Date
+        type: date
+      - name: image
+        label: Featured Image
+        type: image
+      - name: category
+        label: Category
+        type: string
+      - name: body
+        label: Post Content
+        type: rich-text
