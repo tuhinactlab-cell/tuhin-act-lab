@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuhin-Act-lab | HSC Accounting</title>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--teal:#0e9f91;--bg:#f3f7fb;--ink:#1d3145;--muted:#61778a}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+header{background:var(--navy);color:white;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:900;letter-spacing:.3px}.logo span{color:#54d8c8}
+nav{display:flex;gap:17px;flex-wrap:wrap}nav a{color:#eaf4ff;text-decoration:none;font-size:14px}
+.hero{background:linear-gradient(120deg,#102a43,#1769aa);color:white;padding:58px 7%;display:grid;grid-template-columns:1.3fr .8fr;gap:28px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,47px);line-height:1.2;margin:0 0 13px}.hero p{color:#e2efff;max-width:650px}
+.hero-box{background:#ffffff17;border:1px solid #ffffff3d;border-radius:18px;padding:22px}
+.btn{display:inline-block;border:0;background:var(--teal);color:white;text-decoration:none;padding:11px 18px;border-radius:9px;font:inherit;font-weight:700;cursor:pointer}
+.wrap{max-width:1150px;margin:auto;padding:35px 5%}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-22px;position:relative}
+.stat,.panel{background:white;border:1px solid #e2eaf1;border-radius:14px;padding:18px;box-shadow:0 6px 22px #102a430a}
+.stat strong{font-size:25px;color:var(--blue);display:block}.stat span{font-size:14px;color:var(--muted)}
+h2{color:var(--navy);margin:0 0 5px}.muted{color:var(--muted)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tab{border:0;border-radius:9px;padding:10px 16px;background:#e3edf5;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}.tab.active{background:var(--teal);color:white}
+.layout{display:grid;grid-template-columns:minmax(260px,.85fr) 1.4fr;gap:18px;align-items:start}
+.chapter-list{display:grid;gap:8px;max-height:620px;overflow:auto}
+.chapter{width:100%;text-align:left;border:1px solid #e0e8ef;background:white;padding:12px;border-radius:10px;cursor:pointer;color:var(--ink);font:inherit}
+.chapter:hover,.chapter.selected{border-color:var(--teal);background:#effbf9}
+.chapter small{display:block;color:var(--muted);font-size:12px;margin-left:28px}
+.search{width:100%;padding:11px;border:1px solid #d7e2eb;border-radius:9px;font:inherit;margin:12px 0}
+.content{min-height:330px}.pill{display:inline-block;background:#e8f7f5;color:#087b72;padding:3px 10px;border-radius:30px;font-size:12px;font-weight:700}
+.topic-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:18px}
+.topic{background:#f4f8fb;border-radius:10px;padding:13px}.topic b{display:block;color:var(--navy)}.topic small{color:var(--muted)}
+.notice{background:#eaf5fb;border-left:4px solid var(--blue);padding:13px;border-radius:9px;margin-top:18px;font-size:14px}
+footer{background:#0b2033;color:#d6e5ef;text-align:center;padding:26px 5%;margin-top:30px}footer b{color:white}
+#posts{padding-top:38px}.post-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.post-card{background:#fff;border:1px solid #e2eaf1;border-radius:14px;overflow:hidden;box-shadow:0 6px 22px #102a430a;display:flex;flex-direction:column}
+.post-card img{width:100%;height:175px;object-fit:cover;background:#eaf1f6}
+.post-card-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.post-card h3{margin:0;color:var(--navy);font-size:18px;line-height:1.4}
+.post-meta{font-size:12px;color:var(--muted)}.post-excerpt{font-size:14px;color:#52697c;margin:0}
+.read-post{border:0;background:var(--teal);color:white;border-radius:8px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;align-self:flex-start;margin-top:auto}
+.post-empty,.post-error{background:#fff;border:1px dashed #cbd8e3;border-radius:12px;padding:18px;color:var(--muted);margin-top:16px}
+.post-detail{display:none;background:white;border:1px solid #e2eaf1;border-radius:14px;padding:22px;margin-top:18px}
+.post-detail.open{display:block}.post-detail img{max-width:100%;max-height:420px;object-fit:contain;border-radius:10px}
+.post-detail h3{color:var(--navy);font-size:25px;margin:10px 0}
+.post-body{overflow-wrap:anywhere}.post-body p{margin:12px 0}.post-body h1,.post-body h2,.post-body h3{color:var(--navy)}
+@media(max-width:740px){.hero{grid-template-columns:1fr;padding:42px 6%}.layout{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.topic-grid{grid-template-columns:1fr}nav{gap:11px}.post-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.post-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TUHIN-<span>ACT-LAB</span></div>
+  <nav><a href="#home">হোম</a><a href="#syllabus">সিলেবাস</a><a href="#posts">পোস্ট</a><a href="#practice">অনুশীলন</a><a href="#about">সম্পর্কে</a></nav>
+</header>
+<section class="hero" id="home">
+  <div>
+    <span class="pill">HSC • ACCOUNTING • 1ST & 2ND PAPER</span>
+    <h1>হিসাববিজ্ঞান শিখি সহজভাবে</h1>
+    <p>Tuhin-Act-lab — HSC হিসাববিজ্ঞান ১ম ও ২য় পত্রের অধ্যায়ভিত্তিক শেখা, অনুশীলন ও পরীক্ষার প্রস্তুতির জন্য একটি শিক্ষা প্ল্যাটফর্ম।</p>
+    <a class="btn" href="#syllabus">সিলেবাস দেখো ↓</a>
+  </div>
+  <div class="hero-box"><h3>📚 তোমার Accounting Learning Lab</h3>
+    <p>✓ প্রথম ও দ্বিতীয় পত্র<br>✓ অধ্যায়ভিত্তিক পাঠ<br>✓ CQ ও MCQ অনুশীলন<br>✓ জাবেদা, খতিয়ান ও হিসাবের ছক<br>✓ মোবাইল ও কম্পিউটারে ব্যবহারযোগ্য</p>
+  </div>
+</section>
+<main class="wrap">
+  <div class="stats">
+    <div class="stat"><strong>১ম পত্র</strong><span>আর্থিক হিসাববিজ্ঞান</span></div>
+    <div class="stat"><strong>২য় পত্র</strong><span>ব্যবসায়িক/উচ্চতর হিসাববিজ্ঞান</span></div>
+    <div class="stat"><strong>CQ + MCQ</strong><span>পরীক্ষার অনুশীলন</span></div>
+  </div>
+
+  <!-- Posts from Pages CMS are inserted here automatically -->
+  <section id="posts">
+    <h2>সাম্প্রতিক পোস্ট</h2>
+    <p class="muted">Pages CMS থেকে প্রকাশিত নতুন পোস্টগুলো এখানে দেখা যাবে।</p>
+    <div id="post-grid" class="post-grid"><div class="post-empty">পোস্ট লোড হচ্ছে...</div></div>
+    <article id="post-detail" class="post-detail" aria-live="polite"></article>
+  </section>
+
+  <section id="syllabus" style="padding-top:40px">
+    <h2>HSC হিসাববিজ্ঞান সিলেবাস</h2>
+    <p class="muted">পত্র নির্বাচন করে অধ্যায় বেছে নাও। অধ্যায়ের বিস্তারিত পাঠ, উদাহরণ ও প্রশ্ন ধাপে ধাপে যুক্ত করা যাবে।</p>
+    <div class="tabs">
+      <button class="tab active" id="paper1" onclick="showPaper(1)">১ম পত্র</button>
+      <button class="tab" id="paper2" onclick="showPaper(2)">২য় পত্র</button>
+    </div>
+    <div class="layout">
+      <div class="panel">
+        <b id="list-title">১ম পত্রের অধ্যায়</b>
+        <input class="search" id="search" placeholder="অধ্যায় খুঁজুন..." oninput="filterChapters()">
+        <div class="chapter-list" id="chapter-list"></div>
+      </div>
+      <article class="panel content" id="chapter-content">
+        <span class="pill">শুরু করো</span>
+        <h2 style="margin-top:12px">একটি অধ্যায় নির্বাচন করো</h2>
+        <p class="muted">বাম পাশের তালিকা থেকে অধ্যায়ে ক্লিক করলে এখানে অধ্যায়ের শেখার বিভাগগুলো দেখাবে।</p>
+        <div class="topic-grid">
+          <div class="topic"><b>📖 পাঠ ও ব্যাখ্যা</b><small>সহজ ভাষায় ধারণা ও সংজ্ঞা</small></div>
+          <div class="topic"><b>🧮 গাণিতিক সমাধান</b><small>ধাপে ধাপে অঙ্কের সমাধান</small></div>
+          <div class="topic"><b>✍️ সৃজনশীল প্রশ্ন</b><small>উদ্দীপকভিত্তিক CQ অনুশীলন</small></div>
+          <div class="topic"><b>☑️ MCQ পরীক্ষা</b><small>বহুনির্বাচনি প্রশ্ন ও উত্তর</small></div>
+        </div>
+      </article>
+    </div>
+    <div class="notice"><b>সিলেবাস সংক্রান্ত নোট:</b> বোর্ড/শিক্ষাবর্ষভেদে অধ্যায়ের নাম, ক্রম বা নির্ধারিত অংশ পরিবর্তিত হতে পারে। প্রকাশের আগে তোমার চলতি শিক্ষাবর্ষের NCTB বই ও বোর্ডের সর্বশেষ নির্দেশনার সঙ্গে অধ্যায় তালিকা মিলিয়ে নিতে হবে।</div>
+  </section>
+  <section id="practice" style="padding:35px 0 5px">
+    <h2>অনুশীলন কেন্দ্র</h2><p class="muted">প্রতিটি অধ্যায়ে এই শেখার উপকরণগুলো সাজানো হবে।</p>
+    <div class="topic-grid">
+      <div class="topic"><b>জাবেদা ও খতিয়ান</b><small>লেনদেন বিশ্লেষণ, জাবেদাভুক্তকরণ ও খতিয়ান প্রস্তুতি</small></div>
+      <div class="topic"><b>রেওয়ামিল ও আর্থিক বিবরণী</b><small>হিসাবের ছক, সমন্বয় ও বিবরণী</small></div>
+      <div class="topic"><b>সৃজনশীল প্রশ্ন (CQ)</b><small>ক, খ, গ, ঘ অংশের ব্যাখ্যাসহ উত্তর</small></div>
+      <div class="topic"><b>MCQ ও মডেল টেস্ট</b><small>নিজে পরীক্ষা দেওয়া ও ফলাফল দেখা</small></div>
+    </div>
+  </section>
+  <section id="about" style="padding:35px 0 5px"><h2>এই ওয়েবসাইট সম্পর্কে</h2><p class="muted">Tuhin-Act-lab হলো HSC হিসাববিজ্ঞান শেখার জন্য তৈরি একটি প্রাথমিক ওয়েবসাইট টেমপ্লেট। এখানে পাঠ, নোট, প্রশ্ন, সমাধান ও পরীক্ষা যুক্ত করে পূর্ণাঙ্গ শিক্ষা প্ল্যাটফর্মে রূপ দেওয়া যাবে।</p></section>
+</main>
+<footer><b>TUHIN-ACT-LAB</b><div>HSC Accounting Learning Platform</div><small>© 2026 Tuhin-Act-lab</small></footer>
+<script>
+const papers = {
+ 1: ["হিসাববিজ্ঞান পরিচিতি","হিসাবের বইসমূহ","ব্যাংক সমন্বয় বিবরণী","রেওয়ামিল","হিসাববিজ্ঞানের নীতিমালা","প্রাপ্য হিসাবসমূহের হিসাবরক্ষণ","কার্যপত্র","দৃশ্যমান ও অদৃশ্যমান সম্পদের হিসাবরক্ষণ","আর্থিক বিবরণী","একতরফা দাখিলা পদ্ধতি"],
+ 2: ["অব্যবসায়ী প্রতিষ্ঠানের হিসাব","অংশীদারি ব্যবসায়ের হিসাব","নগদ প্রবাহ বিবরণী","যৌথ মূলধনী কোম্পানির মূলধন","যৌথ মূলধনী কোম্পানির আর্থিক বিবরণী","আর্থিক বিবরণী বিশ্লেষণ","উৎপাদন ব্যয় হিসাববিজ্ঞান","মজুদ পণ্যের হিসাবরক্ষণ পদ্ধতি","ব্যয় ও ব্যয়ের শ্রেণিবিভাগ","ব্যবস্থাপনা হিসাববিজ্ঞান পরিচিতি"]
+};
+let currentPaper=1;
+function showPaper(p){currentPaper=p;document.getElementById('paper1').classList.toggle('active',p===1);document.getElementById('paper2').classList.toggle('active',p===2);document.getElementById('list-title').textContent=(p===1?'১ম':'২য়')+' পত্রের অধ্যায়';document.getElementById('search').value='';renderChapters();}
+function renderChapters(){const list=document.getElementById('chapter-list');list.innerHTML='';papers[currentPaper].forEach((name,i)=>{const b=document.createElement('button');b.className='chapter';b.innerHTML=String(i+1).padStart(2,'0')+'. '+name;b.onclick=()=>selectChapter(i,name,b);list.appendChild(b);});}
+function filterChapters(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.chapter').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'block':'none');}
+function selectChapter(i,name,button){document.querySelectorAll('.chapter').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');const paper=currentPaper===1?'১ম':'২য়';document.getElementById('chapter-content').innerHTML='<span class="pill">HSC হিসাববিজ্ঞান • '+paper+' পত্র • অধ্যায় '+(i+1)+'</span><h2 style="margin-top:12px">'+name+'</h2><p class="muted">এই অধ্যায়ের কনটেন্ট এখানে যুক্ত হবে। প্রতিটি অংশে পাঠ্যবই-সম্মত ব্যাখ্যা, উদাহরণ ও সমাধান যোগ করা যাবে।</p><div class="topic-grid"><div class="topic"><b>📖 পাঠ ও ব্যাখ্যা</b><small>মূল ধারণা, সংজ্ঞা ও সূত্র</small></div><div class="topic"><b>🧮 অঙ্কের সমাধান</b><small>ধাপে ধাপে হিসাব ও ছক</small></div><div class="topic"><b>✍️ সৃজনশীল প্রশ্ন</b><small>বোর্ডধাঁচের CQ ও উত্তর</small></div><div class="topic"><b>☑️ MCQ অনুশীলন</b><small>প্রশ্ন, সঠিক উত্তর ও ব্যাখ্যা</small></div><div class="topic"><b>📑 বোর্ড প্রশ্ন</b><small>বিগত বছরের প্রশ্নের অনুশীলন</small></div><div class="topic"><b>🧪 মডেল টেস্ট</b><small>নিজে পরীক্ষা দেওয়ার ব্যবস্থা</small></div></div>';}
+showPaper(1);
+
+/* Load Markdown posts published through Pages CMS from the public GitHub repository. */
+const repoApi = 'https://api.github.com/repos/tuhinactlab-cell/tuhin-act-lab/contents/content/posts?ref=main';
+const siteBase = location.pathname.startsWith('/tuhin-act-lab/') ? '/tuhin-act-lab/' : '/';
+function escapeHTML(value){return String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function parsePost(text, filename){
+  const match=text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n)?([\s\S]*)$/);
+  const meta={}; let body=text;
+  if(match){body=match[2];match[1].split(/\r?\n/).forEach(line=>{const m=line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);if(m)meta[m[1]]=m[2].replace(/^['"]|['"]$/g,'').trim();});}
+  return {title:meta.title||filename.replace(/\.md$/,''),date:meta.date||'',image:meta.image||'',category:meta.category||'',body};
+}
+function assetUrl(path){
+  if(!path)return '';
+  let p=path.trim().replace(/^['"]|['"]$/g,'');
+  if(/^https?:\/\//i.test(p))return p;
+  p=p.replace(/^\/+/,'');
+  return siteBase+p;
+}
+function markdownToHTML(md){
+  let s=escapeHTML(md);
+  s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,(_,alt,url)=>'<img alt="'+alt+'" src="'+escapeHTML(assetUrl(url))+'">');
+  s=s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  s=s.replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^## (.+)$/gm,'<h2>$1</h2>').replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>');
+  s=s.split(/\n{2,}/).map(block=>{block=block.trim();if(!block)return '';if(/^<(h[1-3]|img|ul|ol|blockquote)/.test(block))return block;return '<p>'+block.replace(/\n/g,'<br>')+'</p>';}).join('');
+  return s;
+}
+function excerpt(md){return md.replace(/[#>*_`\-\[\]()!]/g,' ').replace(/\s+/g,' ').trim().slice(0,135);}
+async function loadPosts(){
+  const grid=document.getElementById('post-grid');
+  try{
+    const response=await fetch(repoApi,{headers:{'Accept':'application/vnd.github+json'}});
+    if(!response.ok)throw new Error('GitHub থেকে পোস্টের তালিকা পাওয়া যায়নি ('+response.status+')');
+    const files=await response.json();
+    const markdownFiles=files.filter(f=>f.type==='file'&&f.name.toLowerCase().endsWith('.md'));
+    if(!markdownFiles.length){grid.innerHTML='<div class="post-empty">এখনো কোনো পোস্ট পাওয়া যায়নি। Pages CMS থেকে পোস্ট তৈরি করে Save করো।</div>';return;}
+    const posts=await Promise.all(markdownFiles.map(async file=>{
+      const r=await fetch(file.download_url);if(!r.ok)return null;
+      return {...parsePost(await r.text(),file.name),filename:file.name};
+    }));
+    const valid=posts.filter(Boolean).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    grid.innerHTML='';
+    valid.forEach((post,index)=>{
+      const card=document.createElement('article');card.className='post-card';
+      const img=assetUrl(post.image);
+      card.innerHTML=(img?'<img loading="lazy" src="'+escapeHTML(img)+'" alt="'+escapeHTML(post.title)+'">':'<div style="height:175px;background:linear-gradient(120deg,#eaf5fb,#d7eee9);display:grid;place-items:center;color:#1769aa;font-size:38px">📚</div>')+
+        '<div class="post-card-body"><span class="pill">'+escapeHTML(post.category||'পোস্ট')+'</span><h3>'+escapeHTML(post.title)+'</h3><div class="post-meta">'+escapeHTML(post.date)+'</div><p class="post-excerpt">'+escapeHTML(excerpt(post.body))+(post.body.length>135?'…':'')+'</p><button class="read-post" type="button">বিস্তারিত পড়ো</button></div>';
+      card.querySelector('button').addEventListener('click',()=>{
+        const detail=document.getElementById('post-detail');
+        detail.innerHTML='<button class="read-post" type="button" id="close-post">বন্ধ করো ✕</button><span class="pill">'+escapeHTML(post.category||'পোস্ট')+'</span><h3>'+escapeHTML(post.title)+'</h3><div class="post-meta">'+escapeHTML(post.date)+'</div>'+(img?'<img src="'+escapeHTML(img)+'" alt="'+escapeHTML(post.title)+'">':'')+'<div class="post-body">'+markdownToHTML(post.body)+'</div>';
+        detail.classList.add('open');document.getElementById('close-post').addEventListener('click',()=>detail.classList.remove('open'));
+        detail.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+      grid.appendChild(card);
+    });
+  }catch(error){
+    grid.innerHTML='<div class="post-error">পোস্ট লোড করা যায়নি। GitHub Pages-এ নতুন index.html প্রকাশ হয়েছে কি না এবং content/posts ফোল্ডারে Markdown পোস্ট আছে কি না যাচাই করো।<br><small>'+escapeHTML(error.message)+'</small></div>';
+  }
+}
+loadPosts();
+</script>
+</body></html>
