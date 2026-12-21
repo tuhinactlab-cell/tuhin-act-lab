@@ -1,0 +1,27 @@
+{
+    "version": "https://jsonfeed.org/version/1",
+    "title": "tuhinactlab-cell",
+    "description": "",
+    "home_page_url": "https://tuhinactlab-cell.github.io/tuhin-act-lab",
+    "feed_url": "https://tuhinactlab-cell.github.io/tuhin-act-lab/feed.json",
+    "user_comment": "",
+    "author": {
+        "name": "Tuhin"
+    },
+    "items": [
+        {
+            "id": "https://tuhinactlab-cell.github.io/tuhin-act-lab/ghghfdxg/",
+            "url": "https://tuhinactlab-cell.github.io/tuhin-act-lab/ghghfdxg/",
+            "title": "ghghfdxg",
+            "summary": "dxgvxvfdsxgvdsfgfdsg",
+            "content_html": "<p>dxgvxvfdsxgvdsfgfdsg</p>",
+            "author": {
+                "name": "Tuhin"
+            },
+            "tags": [
+            ],
+            "date_published": "2026-12-20T10:28:50+06:00",
+            "date_modified": "2026-12-20T10:28:50+06:00"
+        }
+    ]
+}

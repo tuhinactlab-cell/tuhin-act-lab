@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://tuhinactlab-cell.github.io/tuhin-act-lab/sitemap.xml
