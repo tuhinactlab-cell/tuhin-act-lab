@@ -127,78 +127,23 @@ async function loadPosts(categoryFilter = "") {
   list.textContent = "পোস্ট লোড হচ্ছে...";
 
   try {
-    const repo = "tuhinactlab-cell/tuhin-act-lab";
-    let files = [];
+    // Read the local static feed; no GitHub API request or rate limit is needed.
+    const response = await fetch("./posts.json?v=2", { cache: "no-store" });
+    if (!response.ok) throw new Error("posts.json could not be loaded");
+    const posts = await response.json();
 
-    // First try GitHub's folder contents API.
-    const folderResponse = await fetch(
-      `https://api.github.com/repos/${repo}/contents/content/posts?ref=main`,
-      { cache: "no-store" }
-    );
-    if (folderResponse.ok) {
-      const data = await folderResponse.json();
-      if (Array.isArray(data)) files = data.filter(f => f.name && f.name.toLowerCase().endsWith(".md"));
-    }
-
-    // Fallback: read the repository tree if the folder API is temporarily unavailable.
-    if (!files.length) {
-      const treeResponse = await fetch(
-        `https://api.github.com/repos/${repo}/git/trees/main?recursive=1`,
-        { cache: "no-store" }
-      );
-      if (!treeResponse.ok) throw new Error("GitHub repository files could not be loaded");
-      const tree = await treeResponse.json();
-      files = (tree.tree || [])
-        .filter(f => f.type === "blob" && f.path.startsWith("content/posts/") && f.path.toLowerCase().endsWith(".md"))
-        .map(f => ({
-          name: f.path.split("/").pop(),
-          download_url: `https://raw.githubusercontent.com/${repo}/main/${f.path.split("/").map(encodeURIComponent).join("/")}`
-        }));
-    }
-
-    const posts = await Promise.all(files.map(async file => {
-      const rawUrl = file.download_url ||
-        `https://raw.githubusercontent.com/${repo}/main/content/posts/${encodeURIComponent(file.name)}`;
-      const res = await fetch(rawUrl, { cache: "no-store" });
-      if (!res.ok) return null;
-      const md = await res.text();
-      const match = md.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
-      const front = match ? match[1] : "";
-      const body = match ? match[2].trim() : md.trim();
-      const get = key => {
-        const line = front.match(new RegExp("^" + key + ":\\s*(.*)$", "m"));
-        return line ? line[1].trim().replace(/^['"]|['"]$/g, "") : "";
-      };
-      return {
-        title: get("title") || file.name,
-        date: get("date"),
-        image: get("image"),
-        category: get("category"),
-        body,
-        slug: file.name.replace(/\.md$/i, "")
-      };
-    }));
-
-    const validPosts = posts.filter(Boolean);
-    validPosts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-    const normalizeCategory = value =>
-      (value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
-    const visiblePosts = categoryFilter
-      ? validPosts.filter(post => normalizeCategory(post.category) === normalizeCategory(categoryFilter))
-      : validPosts;
+    const normalize = value => (value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+    const visiblePosts = (categoryFilter
+      ? posts.filter(post => normalize(post.category) === normalize(categoryFilter))
+      : posts
+    ).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
     list.innerHTML = "";
-    if (categoryFilter) {
-      const heading = document.createElement("h3");
-      heading.textContent = categoryFilter + " — পোস্ট";
-      list.appendChild(heading);
-    }
-
     visiblePosts.forEach(post => {
       const card = document.createElement("article");
       card.style.cssText = "background:white;padding:20px;margin:18px 0;border:1px solid #ddd;border-radius:12px";
       const title = document.createElement("h3");
-      title.textContent = post.title;
+      title.textContent = post.title || "শিরোনামহীন পোস্ট";
       card.appendChild(title);
 
       const meta = document.createElement("p");
@@ -207,18 +152,17 @@ async function loadPosts(categoryFilter = "") {
 
       if (post.image) {
         const img = document.createElement("img");
-        const imagePath = post.image.startsWith("/")
+        img.src = post.image.startsWith("/")
           ? "/tuhin-act-lab" + post.image
           : "/tuhin-act-lab/" + post.image;
-        img.src = imagePath;
-        img.alt = post.title;
+        img.alt = post.title || "";
         img.loading = "lazy";
         img.style.cssText = "width:100%;max-height:300px;object-fit:cover;border-radius:10px";
         card.appendChild(img);
       }
 
       const content = document.createElement("p");
-      content.textContent = post.body.replace(/^#+\s*/gm, "");
+      content.textContent = post.body || "";
       content.style.whiteSpace = "pre-wrap";
       card.appendChild(content);
 
@@ -231,18 +175,17 @@ async function loadPosts(categoryFilter = "") {
       share.className = "btn";
       share.style.margin = "8px 0 14px";
       card.appendChild(share);
-
       list.appendChild(card);
     });
 
     if (!visiblePosts.length) {
       list.textContent = categoryFilter
-        ? "এই অধ্যায়ের নামে কোনো পোস্ট পাওয়া যায়নি। পোস্টের category-তে অধ্যায়ের নামটি হুবহু লিখতে হবে: " + categoryFilter
+        ? "এই অধ্যায়ের নামে কোনো পোস্ট পাওয়া যায়নি: " + categoryFilter
         : "এখনো কোনো পোস্ট নেই।";
     }
   } catch (error) {
     console.error("Post loading error:", error);
-    list.textContent = "পোস্ট লোড করা যায়নি। ইন্টারনেট সংযোগ বা GitHub-এর ফাইল তালিকা আবার চেষ্টা করুন।";
+    list.textContent = "পোস্ট লোড করা যায়নি। posts.json ফাইলটি পাওয়া যাচ্ছে না।";
   }
 }
 
