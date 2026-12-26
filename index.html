@@ -162,11 +162,11 @@ async function loadPosts(categoryFilter = "") {
       const res = await fetch(rawUrl, { cache: "no-store" });
       if (!res.ok) return null;
       const md = await res.text();
-      const match = md.match(/^---\\s*\\r?\\n([\\s\\S]*?)\\r?\\n---\\s*\\r?\\n?([\\s\\S]*)$/);
+      const match = md.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n?([\s\S]*)$/);
       const front = match ? match[1] : "";
       const body = match ? match[2].trim() : md.trim();
       const get = key => {
-        const line = front.match(new RegExp("^" + key + ":\\\\s*(.*)$", "m"));
+        const line = front.match(new RegExp("^" + key + ":\\\s*(.*)$", "m"));
         return line ? line[1].trim().replace(/^['"]|['"]$/g, "") : "";
       };
       return {
@@ -175,14 +175,14 @@ async function loadPosts(categoryFilter = "") {
         image: get("image"),
         category: get("category"),
         body,
-        slug: file.name.replace(/\\.md$/i, "")
+        slug: file.name.replace(/\.md$/i, "")
       };
     }));
 
     const validPosts = posts.filter(Boolean);
     validPosts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     const normalizeCategory = value =>
-      (value || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+      (value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
     const visiblePosts = categoryFilter
       ? validPosts.filter(post => normalizeCategory(post.category) === normalizeCategory(categoryFilter))
       : validPosts;
@@ -218,7 +218,7 @@ async function loadPosts(categoryFilter = "") {
       }
 
       const content = document.createElement("p");
-      content.textContent = post.body.replace(/^#+\\s*/gm, "");
+      content.textContent = post.body.replace(/^#+\s*/gm, "");
       content.style.whiteSpace = "pre-wrap";
       card.appendChild(content);
 
