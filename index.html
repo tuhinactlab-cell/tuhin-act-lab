@@ -166,7 +166,7 @@ async function loadPosts(categoryFilter = "") {
       const front = match ? match[1] : "";
       const body = match ? match[2].trim() : md.trim();
       const get = key => {
-        const line = front.match(new RegExp("^" + key + ":\\\s*(.*)$", "m"));
+        const line = front.match(new RegExp("^" + key + ":\\s*(.*)$", "m"));
         return line ? line[1].trim().replace(/^['"]|['"]$/g, "") : "";
       };
       return {
