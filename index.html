@@ -116,12 +116,12 @@ let currentPaper=1;
 function showPaper(p){currentPaper=p;document.getElementById('paper1').classList.toggle('active',p===1);document.getElementById('paper2').classList.toggle('active',p===2);document.getElementById('list-title').textContent=(p===1?'১ম':'২য়')+' পত্রের অধ্যায়';document.getElementById('search').value='';renderChapters();}
 function renderChapters(){const list=document.getElementById('chapter-list');list.innerHTML='';papers[currentPaper].forEach((name,i)=>{const b=document.createElement('button');b.className='chapter';b.innerHTML=String(i+1).padStart(2,'0')+'. '+name;b.onclick=()=>selectChapter(i,name,b);list.appendChild(b);});}
 function filterChapters(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.chapter').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'block':'none');}
-function selectChapter(i,name,button){document.querySelectorAll('.chapter').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');const paper=currentPaper===1?'১ম':'২য়';document.getElementById('chapter-content').innerHTML='<span class="pill">HSC হিসাববিজ্ঞান • '+paper+' পত্র • অধ্যায় '+(i+1)+'</span><h2 style="margin-top:12px">'+name+'</h2><p class="muted">এই অধ্যায়ের কনটেন্ট এখানে যুক্ত হবে। প্রতিটি অংশে পাঠ্যবই-সম্মত ব্যাখ্যা, উদাহরণ ও সমাধান যোগ করা যাবে।</p><div class="topic-grid"><div class="topic"><b>📖 পাঠ ও ব্যাখ্যা</b><small>মূল ধারণা, সংজ্ঞা ও সূত্র</small></div><div class="topic"><b>🧮 অঙ্কের সমাধান</b><small>ধাপে ধাপে হিসাব ও ছক</small></div><div class="topic"><b>✍️ সৃজনশীল প্রশ্ন</b><small>বোর্ডধাঁচের CQ ও উত্তর</small></div><div class="topic"><b>☑️ MCQ অনুশীলন</b><small>প্রশ্ন, সঠিক উত্তর ও ব্যাখ্যা</small></div><div class="topic"><b>📑 বোর্ড প্রশ্ন</b><small>বিগত বছরের প্রশ্নের অনুশীলন</small></div><div class="topic"><b>🧪 মডেল টেস্ট</b><small>নিজে পরীক্ষা দেওয়ার ব্যবস্থা</small></div></div>';}
+function selectChapter(i,name,button){document.querySelectorAll('.chapter').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');const paper=currentPaper===1?'১ম':'২য়';document.getElementById('chapter-content').innerHTML='<span class="pill">HSC হিসাববিজ্ঞান • '+paper+' পত্র • অধ্যায় '+(i+1)+'</span><h2 style="margin-top:12px">'+name+'</h2><p class="muted">এই অধ্যায়ের কনটেন্ট এখানে যুক্ত হবে। প্রতিটি অংশে পাঠ্যবই-সম্মত ব্যাখ্যা, উদাহরণ ও সমাধান যোগ করা যাবে।</p><div class="topic-grid"><div class="topic"><b>📖 পাঠ ও ব্যাখ্যা</b><small>মূল ধারণা, সংজ্ঞা ও সূত্র</small></div><div class="topic"><b>🧮 অঙ্কের সমাধান</b><small>ধাপে ধাপে হিসাব ও ছক</small></div><div class="topic"><b>✍️ সৃজনশীল প্রশ্ন</b><small>বোর্ডধাঁচের CQ ও উত্তর</small></div><div class="topic"><b>☑️ MCQ অনুশীলন</b><small>প্রশ্ন, সঠিক উত্তর ও ব্যাখ্যা</small></div><div class="topic"><b>📑 বোর্ড প্রশ্ন</b><small>বিগত বছরের প্রশ্নের অনুশীলন</small></div><div class="topic"><b>🧪 মডেল টেস্ট</b><small>নিজে পরীক্ষা দেওয়ার ব্যবস্থা</small></div></div>';loadPosts(name);}
 showPaper(1);
 </script>
 
 <script>
-async function loadPosts() {
+async function loadPosts(categoryFilter = "") {
   const list = document.getElementById("posts-list");
 
   try {
@@ -163,9 +163,19 @@ async function loadPosts() {
 
     posts.sort((a,b) => b.date.localeCompare(a.date));
 
-    list.innerHTML = "";
+    const normalizeCategory = value => (value || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+    const visiblePosts = categoryFilter
+      ? posts.filter(post => normalizeCategory(post.category) === normalizeCategory(categoryFilter))
+      : posts;
 
-    posts.forEach(post => {
+    list.innerHTML = "";
+    if (categoryFilter) {
+      const heading = document.createElement("h3");
+      heading.textContent = categoryFilter + " — পোস্ট";
+      list.appendChild(heading);
+    }
+
+    visiblePosts.forEach(post => {
       const card = document.createElement("article");
       card.style.cssText =
         "background:white;padding:20px;margin:18px 0;border:1px solid #ddd;border-radius:12px";
@@ -194,7 +204,9 @@ async function loadPosts() {
       list.appendChild(card);
     });
 
-    if (!posts.length) list.textContent = "এখনো কোনো পোস্ট নেই।";
+    if (!visiblePosts.length) list.textContent = categoryFilter
+      ? "এই অধ্যায়ের নামে কোনো পোস্ট পাওয়া যায়নি। পোস্টের category-তে অধ্যায়ের নামটি হুবহু লিখতে হবে: " + categoryFilter
+      : "এখনো কোনো পোস্ট নেই।";
 
   } catch (error) {
     list.textContent = "পোস্ট লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
