@@ -26,5 +26,6 @@ jobs:
           git add share/
           if ! git diff --cached --quiet; then
             git commit -m "Generate individual post share pages"
+            git pull --rebase origin main
             git push
           fi
