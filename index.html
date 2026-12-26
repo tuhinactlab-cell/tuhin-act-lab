@@ -93,6 +93,12 @@ footer{background:#0b2033;color:#d6e5ef;text-align:center;padding:26px 5%;margin
   </section>
   <section id="about" style="padding:35px 0 5px"><h2>এই ওয়েবসাইট সম্পর্কে</h2><p class="muted">Tuhin-Act-lab হলো HSC হিসাববিজ্ঞান শেখার জন্য তৈরি একটি প্রাথমিক ওয়েবসাইট টেমপ্লেট। এখানে পাঠ, নোট, প্রশ্ন, সমাধান ও পরীক্ষা যুক্ত করে পূর্ণাঙ্গ শিক্ষা প্ল্যাটফর্মে রূপ দেওয়া যাবে।</p></section>
 </main>
+
+<section id="latest-posts" style="padding:35px 5%;max-width:1150px;margin:auto">
+  <h2>সর্বশেষ পোস্ট</h2>
+  <p style="color:#61778a">নতুন প্রকাশিত লেখা ও শিক্ষামূলক পোস্ট</p>
+  <div id="posts-list">পোস্ট লোড হচ্ছে...</div>
+</section>
 <footer><b>TUHIN-ACT-LAB</b><div>HSC Accounting Learning Platform</div><small>© 2026 Tuhin-Act-lab</small></footer>
 <script>
 const papers = {
@@ -112,5 +118,90 @@ function renderChapters(){const list=document.getElementById('chapter-list');lis
 function filterChapters(){const q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.chapter').forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?'block':'none');}
 function selectChapter(i,name,button){document.querySelectorAll('.chapter').forEach(x=>x.classList.remove('selected'));button.classList.add('selected');const paper=currentPaper===1?'১ম':'২য়';document.getElementById('chapter-content').innerHTML='<span class="pill">HSC হিসাববিজ্ঞান • '+paper+' পত্র • অধ্যায় '+(i+1)+'</span><h2 style="margin-top:12px">'+name+'</h2><p class="muted">এই অধ্যায়ের কনটেন্ট এখানে যুক্ত হবে। প্রতিটি অংশে পাঠ্যবই-সম্মত ব্যাখ্যা, উদাহরণ ও সমাধান যোগ করা যাবে।</p><div class="topic-grid"><div class="topic"><b>📖 পাঠ ও ব্যাখ্যা</b><small>মূল ধারণা, সংজ্ঞা ও সূত্র</small></div><div class="topic"><b>🧮 অঙ্কের সমাধান</b><small>ধাপে ধাপে হিসাব ও ছক</small></div><div class="topic"><b>✍️ সৃজনশীল প্রশ্ন</b><small>বোর্ডধাঁচের CQ ও উত্তর</small></div><div class="topic"><b>☑️ MCQ অনুশীলন</b><small>প্রশ্ন, সঠিক উত্তর ও ব্যাখ্যা</small></div><div class="topic"><b>📑 বোর্ড প্রশ্ন</b><small>বিগত বছরের প্রশ্নের অনুশীলন</small></div><div class="topic"><b>🧪 মডেল টেস্ট</b><small>নিজে পরীক্ষা দেওয়ার ব্যবস্থা</small></div></div>';}
 showPaper(1);
+</script>
+
+<script>
+async function loadPosts() {
+  const list = document.getElementById("posts-list");
+
+  try {
+    const repo = "tuhinactlab-cell/tuhin-act-lab";
+
+    const response = await fetch(
+      `https://api.github.com/repos/${repo}/contents/content/posts`
+    );
+
+    if (!response.ok) throw new Error("Posts not found");
+
+    const files = await response.json();
+
+    const posts = await Promise.all(
+      files.filter(f => f.name.endsWith(".md")).map(async file => {
+        const res = await fetch(file.download_url);
+        const md = await res.text();
+
+        const parts = md.split("---");
+        const front = parts[1] || "";
+        const body = parts.slice(2).join("---").trim();
+
+        const get = key => {
+          const match = front.match(
+            new RegExp("^" + key + ":\\s*(.*)$", "m")
+          );
+          return match ? match[1].replace(/^['"]|['"]$/g, "") : "";
+        };
+
+        return {
+          title: get("title") || file.name,
+          date: get("date"),
+          image: get("image"),
+          category: get("category"),
+          body: body
+        };
+      })
+    );
+
+    posts.sort((a,b) => b.date.localeCompare(a.date));
+
+    list.innerHTML = "";
+
+    posts.forEach(post => {
+      const card = document.createElement("article");
+      card.style.cssText =
+        "background:white;padding:20px;margin:18px 0;border:1px solid #ddd;border-radius:12px";
+
+      const title = document.createElement("h3");
+      title.textContent = post.title;
+      card.appendChild(title);
+
+      const meta = document.createElement("p");
+      meta.textContent = post.category + " | " + post.date;
+      card.appendChild(meta);
+
+      if (post.image) {
+        const img = document.createElement("img");
+        img.src = "/" + repo.split("/")[1] + post.image;
+        img.alt = post.title;
+        img.style.cssText = "width:100%;max-height:300px;object-fit:cover;border-radius:10px";
+        card.appendChild(img);
+      }
+
+      const content = document.createElement("p");
+      content.textContent = post.body.replace(/^#+\s*/gm, "");
+      content.style.whiteSpace = "pre-wrap";
+      card.appendChild(content);
+
+      list.appendChild(card);
+    });
+
+    if (!posts.length) list.textContent = "এখনো কোনো পোস্ট নেই।";
+
+  } catch (error) {
+    list.textContent = "পোস্ট লোড করা যায়নি। পরে আবার চেষ্টা করুন।";
+    console.error(error);
+  }
+}
+
+loadPosts();
 </script>
 </body></html>
