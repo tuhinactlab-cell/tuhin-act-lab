@@ -156,7 +156,8 @@ async function loadPosts(categoryFilter = "") {
           date: get("date"),
           image: get("image"),
           category: get("category"),
-          body: body
+          body: body,
+          slug: file.name.replace(/\.md$/i, "")
         };
       })
     );
@@ -183,6 +184,16 @@ async function loadPosts(categoryFilter = "") {
       const title = document.createElement("h3");
       title.textContent = post.title;
       card.appendChild(title);
+
+      const shareUrl = "https://tuhinactlab-cell.github.io/tuhin-act-lab/share/" + encodeURIComponent(post.slug) + "/";
+      const share = document.createElement("a");
+      share.href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(shareUrl);
+      share.target = "_blank";
+      share.rel = "noopener noreferrer";
+      share.textContent = "ফেসবুকে শেয়ার";
+      share.className = "btn";
+      share.style.margin = "8px 0 14px";
+      card.appendChild(share);
 
       const meta = document.createElement("p");
       meta.textContent = post.category + " | " + post.date;
