@@ -23,11 +23,11 @@ def frontmatter(text):
 
 def inline_markdown(value):
     value = escape(value, quote=False)
-    value = re.sub(r'!\\[([^\\]]*)\\]\\(([^)]+)\\)', r'<img src="\\2" alt="\\1" class="post-image">', value)
-    value = re.sub(r'\\[([^\\]]+)\\]\\((https?://[^)]+)\\)', r'<a href="\\2" rel="noopener noreferrer">\\1</a>', value)
-    value = re.sub(r'\\*\\*(.+?)\\*\\*', r'<strong>\\1</strong>', value)
-    value = re.sub(r'(?<!\\*)\\*([^*]+)\\*(?!\\*)', r'<em>\\1</em>', value)
-    value = re.sub(r'`([^`]+)`', r'<code>\\1</code>', value)
+    value = re.sub(r'!\[([^\]]*)\]\(([^)]+)\)', r'<img src="\2" alt="\1" class="post-image">', value)
+    value = re.sub(r'\[([^\]]+)\]\((https?://[^)]+)\)', r'<a href="\2" rel="noopener noreferrer">\1</a>', value)
+    value = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', value)
+    value = re.sub(r'(?<!\*)\*([^*]+)\*(?!\*)', r'<em>\1</em>', value)
+    value = re.sub(r'`([^`]+)`', r'<code>\1</code>', value)
     return value
 
 def markdown_to_html(markdown):
@@ -68,7 +68,7 @@ def markdown_to_html(markdown):
             flush_paragraph()
             close_list()
             cells = [c.strip() for c in line.strip('|').split('|')]
-            if i + 1 < len(lines) and re.match(r'^\\s*\\|?\\s*:?-{3,}', lines[i+1]):
+            if i + 1 < len(lines) and re.match(r'^\s*\|?\s*:?-{3,}', lines[i+1]):
                 output.append('<table><thead><tr>' + ''.join('<th>' + inline_markdown(c) + '</th>' for c in cells) + '</tr></thead><tbody>')
                 in_table = True
                 i += 2
@@ -79,7 +79,7 @@ def markdown_to_html(markdown):
                 close_table()
                 continue
 
-        heading = re.match(r'^(#{1,6})\\s+(.+)$', line)
+        heading = re.match(r'^(#{1,6})\s+(.+)$', line)
         if heading:
             flush_paragraph(); close_list(); close_table()
             level = len(heading.group(1))
@@ -93,8 +93,8 @@ def markdown_to_html(markdown):
             i += 1
             continue
 
-        item = re.match(r'^[-*+]\\s+(.+)$', line)
-        numbered = re.match(r'^\\d+[.)]\\s+(.+)$', line)
+        item = re.match(r'^[-*+]\s+(.+)$', line)
+        numbered = re.match(r'^\d+[.)]\s+(.+)$', line)
         if item or numbered:
             flush_paragraph(); close_table()
             wanted = 'ul' if item else 'ol'
@@ -120,13 +120,13 @@ def markdown_to_html(markdown):
     flush_paragraph()
     close_list()
     close_table()
-    return '\\n'.join(output)
+    return '\n'.join(output)
 
 def plain_excerpt(markdown):
     body = markdown.split("---", 2)[-1]
-    text = re.sub(r"!?\\[[^\\]]*\\]\\([^)]*\\)", "", body)
+    text = re.sub(r"!?\[[^\]]*\]\([^)]*\)", "", body)
     text = re.sub(r"[#>*_|]", " ", text)
-    text = re.sub(r"\\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text).strip()
     return text[:220] or "HSC হিসাববিজ্ঞান — Tuhin-Act-lab"
 
 for file in POSTS.glob("*.md"):
@@ -147,10 +147,10 @@ for file in POSTS.glob("*.md"):
         else:
             image_path = image if image.startswith("/") else "/" + image
             image_url = SITE + quote(image_path, safe="/")
-    image_meta = f'<meta property="og:image" content="{escape(image_url, quote=True)}">\\n<meta property="og:image:secure_url" content="{escape(image_url, quote=True)}">\\n<meta name="twitter:image" content="{escape(image_url, quote=True)}">' if image_url else ""
+    image_meta = f'<meta property="og:image" content="{escape(image_url, quote=True)}">\n<meta property="og:image:secure_url" content="{escape(image_url, quote=True)}">\n<meta name="twitter:image" content="{escape(image_url, quote=True)}">' if image_url else ""
     image_html = f'<img class="cover" src="{escape(image_url, quote=True)}" alt="{escape(title, quote=True)}">' if image_url else ""
     body_html = markdown_to_html(markdown)
-    page = f\'''<!doctype html>
+    page = f'''<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
@@ -186,7 +186,7 @@ th{{background:#edf5fa}}blockquote{{border-left:4px solid #0e9f91;margin:16px 0;
 {body_html}
 <hr>
 <p><a href="{SITE}/">মূল ওয়েবসাইটে ফিরে যাও</a></p>
-</main></body></html>\'''
+</main></body></html>'''
     target = OUT / slug / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(page, encoding="utf-8")
