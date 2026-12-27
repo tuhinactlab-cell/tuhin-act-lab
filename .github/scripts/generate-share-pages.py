@@ -2,6 +2,7 @@ from pathlib import Path
 from html import escape
 from urllib.parse import quote
 import re
+import json
 
 ROOT = Path(".")
 SITE = "https://tuhinactlab-cell.github.io/tuhin-act-lab"
@@ -128,6 +129,35 @@ def plain_excerpt(markdown):
     text = re.sub(r"[#>*_|]", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text[:220] or "HSC হিসাববিজ্ঞান — Tuhin-Act-lab"
+
+
+def sync_posts_json():
+    json_path = ROOT / "posts.json"
+    try:
+        existing = json.loads(json_path.read_text(encoding="utf-8")) if json_path.exists() else []
+    except (json.JSONDecodeError, OSError):
+        existing = []
+
+    by_slug = {post.get("slug"): post for post in existing if post.get("slug")}
+    for file in POSTS.glob("*.md"):
+        raw = file.read_text(encoding="utf-8")
+        parts = raw.split("---", 2)
+        meta = frontmatter(raw)
+        body = parts[2].strip() if len(parts) > 2 else raw
+        slug = file.stem
+        by_slug[slug] = {
+            "title": meta.get("title") or slug,
+            "date": meta.get("date", ""),
+            "category": meta.get("category", ""),
+            "image": meta.get("image", ""),
+            "slug": slug,
+            "body": body
+        }
+
+    posts = sorted(by_slug.values(), key=lambda post: post.get("date", ""), reverse=True)
+    json_path.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+sync_posts_json()
 
 for file in POSTS.glob("*.md"):
     raw = file.read_text(encoding="utf-8")
