@@ -155,7 +155,7 @@ def sync_posts_json():
         }
 
     posts = sorted(by_slug.values(), key=lambda post: post.get("date", ""), reverse=True)
-    json_path.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    json_path.write_text(json.dumps(posts, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 sync_posts_json()
 
