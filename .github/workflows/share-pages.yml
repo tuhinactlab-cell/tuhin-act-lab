@@ -19,11 +19,23 @@ jobs:
           python-version: '3.x'
       - name: Generate social preview pages
         run: python .github/scripts/generate-share-pages.py
+      - name: Generate sitemap
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import quote
+          base = "https://tuhinactlab-cell.github.io/tuhin-act-lab"
+          posts = json.loads(Path("posts.json").read_text(encoding="utf-8"))
+          urls = [base + "/"] + [base + "/share/" + quote(p["slug"]) + "/" for p in posts if p.get("slug")]
+          xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + "\\n".join(f"  <url><loc>{u}</loc></url>" for u in urls) + "\\n</urlset>\\n"
+          Path("sitemap.xml").write_text(xml, encoding="utf-8")
+          PY
       - name: Commit generated pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add share/ posts.json
+          git add share/ posts.json sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -m "Generate individual post share pages"
             git pull --rebase origin main
