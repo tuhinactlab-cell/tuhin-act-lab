@@ -132,9 +132,9 @@ async function loadPosts(categoryFilter = "") {
 
       if (post.image) {
         const img = document.createElement("img");
-        img.src = post.image.startsWith("/")
-          ? "/tuhin-act-lab" + post.image
-          : "/tuhin-act-lab/" + post.image;
+        img.src = /^https?:\/\//i.test(post.image)
+          ? post.image
+          : (post.image.startsWith("/") ? "/tuhin-act-lab" + post.image : "/tuhin-act-lab/" + post.image);
         img.alt = post.title || "";
         img.loading = "lazy";
         img.style.cssText = "width:100%;max-height:300px;object-fit:cover;border-radius:10px";
