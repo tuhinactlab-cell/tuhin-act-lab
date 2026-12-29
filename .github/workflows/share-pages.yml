@@ -7,21 +7,40 @@ on:
       - '.github/scripts/generate-share-pages.py'
       - '.github/workflows/share-pages.yml'
   workflow_dispatch:
+
+# Prevent two generator runs from writing the same generated files at once.
+concurrency:
+  group: generate-share-pages-main
+  cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Generate social preview pages
-        run: python .github/scripts/generate-share-pages.py
-      - name: Generate sitemap
+      - name: Generate pages and publish without rebase conflicts
+        shell: bash
         run: |
-          python - <<'PY'
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            echo "Sync attempt $attempt"
+            git fetch origin main
+            git reset --hard origin/main
+
+            python .github/scripts/generate-share-pages.py
+
+            python - <<'PY'
           import json
           from pathlib import Path
           from urllib.parse import quote
@@ -31,13 +50,20 @@ jobs:
           xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + "\\n".join(f"  <url><loc>{u}</loc></url>" for u in urls) + "\\n</urlset>\\n"
           Path("sitemap.xml").write_text(xml, encoding="utf-8")
           PY
-      - name: Commit generated pages
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add share/ posts.json sitemap.xml
-          if ! git diff --cached --quiet; then
+
+            git add share/ posts.json sitemap.xml
+            if git diff --cached --quiet; then
+              echo "Generated files are already up to date."
+              exit 0
+            fi
+
             git commit -m "Generate individual post share pages"
-            git pull --rebase origin main
-            git push
-          fi
+            if git push origin HEAD:main; then
+              echo "Generated pages pushed successfully."
+              exit 0
+            fi
+            echo "Push raced with another update; retrying from latest main."
+          done
+
+          echo "Could not publish generated files after 3 attempts."
+          exit 1
