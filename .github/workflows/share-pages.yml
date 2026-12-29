@@ -8,7 +8,6 @@ on:
       - '.github/workflows/share-pages.yml'
   workflow_dispatch:
 
-# Prevent two generator runs from writing the same generated files at once.
 concurrency:
   group: generate-share-pages-main
   cancel-in-progress: false
@@ -26,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Generate pages and publish without rebase conflicts
+      - name: Generate pages and publish safely
         shell: bash
         run: |
           set -euo pipefail
@@ -47,7 +46,8 @@ jobs:
           base = "https://tuhinactlab-cell.github.io/tuhin-act-lab"
           posts = json.loads(Path("posts.json").read_text(encoding="utf-8"))
           urls = [base + "/"] + [base + "/share/" + quote(p["slug"]) + "/" for p in posts if p.get("slug")]
-          xml = '<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n' + "\\n".join(f"  <url><loc>{u}</loc></url>" for u in urls) + "\\n</urlset>\\n"
+          newline = chr(10)
+          xml = '<?xml version="1.0" encoding="UTF-8"?>' + newline + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + newline + newline.join(f"  <url><loc>{u}</loc></url>" for u in urls) + newline + '</urlset>' + newline
           Path("sitemap.xml").write_text(xml, encoding="utf-8")
           PY
 
